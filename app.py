@@ -45,11 +45,15 @@ async def forward_message(event):
             modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
             modified_text, full_links = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link thành đầy đủ
 
-            # Nếu có các link đầy đủ, sử dụng link cuối cùng trong danh sách làm origin_link
+            # Nếu có các link đầy đủ, chỉ sử dụng link cuối cùng trong danh sách làm origin_link
             if full_links:
                 final_link = full_links[-1]
-                # Chỉnh lại phần origin_link sao cho đúng
-                modified_text = modified_text.replace(full_links[-1], f"{final_link.split('&')[0]}&origin_link={urllib.parse.quote(final_link)}")
+                # Tránh thêm origin_link trùng lặp
+                base_url = final_link.split('?')[0]  # Chỉ lấy phần trước dấu ?
+                final_full_link = f"{base_url}?origin_link={urllib.parse.quote(base_url)}&affiliate_id={affiliate_id}&sub_id=1review"
+                
+                # Cập nhật lại modified_text
+                modified_text = modified_text.replace(full_links[-1], final_full_link)
         else:
             modified_text = message.text
 
