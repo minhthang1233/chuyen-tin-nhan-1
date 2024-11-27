@@ -4,9 +4,9 @@ app = "chuyen-tin-nhan-1"
   builder = "Dockerfile"
 
 [env]
-  API_ID = "your_api_id_here"
-  API_HASH = "your_api_hash_here"
-  GROUP_A_SOURCE = "group_source_ids_for_a"
+  API_ID = "26573563"
+  API_HASH = "eceb503191c94fa067efd91f6fff4add"
+  GROUP_A_SOURCE = "muareclub"
   GROUP_B_SOURCE = "group_source_ids_for_b"
-  GROUP_A_DESTINATION = "group_a_destination_id"
+  GROUP_A_DESTINATION = "nhom1573248"
   GROUP_B_DESTINATION = "group_b_destination_id"
