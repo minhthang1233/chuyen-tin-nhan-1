@@ -1,0 +1,12 @@
+app = "chuyen-tin-nhan-1"
+
+[build]
+  builder = "Dockerfile"
+
+[env]
+  API_ID = "your_api_id_here"
+  API_HASH = "your_api_hash_here"
+  GROUP_A_SOURCE = "group_source_ids_for_a"
+  GROUP_B_SOURCE = "group_source_ids_for_b"
+  GROUP_A_DESTINATION = "group_a_destination_id"
+  GROUP_B_DESTINATION = "group_b_destination_id"
