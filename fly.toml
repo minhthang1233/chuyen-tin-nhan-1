@@ -1,15 +1,15 @@
-app = "chuyen-tin-nhan-1"  # Tên ứng dụng của bạn trên Fly.io
+app = "chuyen-tin-nhan-1"
 
 [build]
-  builder = "heroku/buildpacks:python"  # Chỉ định builder sử dụng buildpack Python
+  builder = "heroku/buildpacks:python"  # Đây là builder cho ứng dụng Python
 
 [env]
   API_ID = "YOUR_API_ID"
   API_HASH = "YOUR_API_HASH"
-  GROUP_A_SOURCE = "-1001234567890,-1009876543210"  # Các ID nhóm nguồn cho nhóm A
-  GROUP_B_SOURCE = "-1001122334455,-1006677889900"  # Các ID nhóm nguồn cho nhóm B
-  GROUP_A_DESTINATION = "-1002233445566"  # ID nhóm đích A
-  GROUP_B_DESTINATION = "-1003344556677"  # ID nhóm đích B
+  GROUP_A_SOURCE = "-1001234567890,-1009876543210"
+  GROUP_B_SOURCE = "-1001122334455,-1006677889900"
+  GROUP_A_DESTINATION = "-1002233445566"
+  GROUP_B_DESTINATION = "-1003344556677"
 
 [[services]]
   http_service = true
