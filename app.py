@@ -26,8 +26,8 @@ def convert_to_full_shopee_link(text, affiliate_id):
     # Tìm các link Shopee trong tin nhắn
     matches = re.findall(r'https://s\.shopee\.vn/(\S+)', text)
     for match in matches:
-        # Mã hóa liên kết đầy đủ
-        encoded_link = urllib.parse.quote(f"https://s.shopee.vn/{match}")
+        # Mã hóa toàn bộ liên kết đầy đủ, bao gồm cả dấu "/"
+        encoded_link = urllib.parse.quote(f"https://s.shopee.vn/{match}", safe="")
         # Tạo link đầy đủ với affiliate ID
         full_link = f"https://shope.ee/an_redir?origin_link={encoded_link}&affiliate_id={affiliate_id}&sub_id=1review"
         # Thay thế link ngắn bằng link đầy đủ
@@ -44,7 +44,7 @@ async def forward_message(event):
         # Xử lý nội dung tin nhắn: thêm https:// vào liên kết và chuyển đổi thành link đầy đủ
         if message.text:
             modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
-            modified_text = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link thành đầy đủ
+            modified_text = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link với affiliate ID
 
             # Đếm số lượng tin nhắn có affiliate_id cũ
             message_count += 1
