@@ -15,20 +15,24 @@ client = TelegramClient('user', api_id, api_hash)
 
 def add_https_to_links(text):
     """Thêm https:// trước các liên kết bắt đầu bằng s.shopee.vn"""
-    # Thêm https:// trước các liên kết ngắn Shopee chưa có https://
     return re.sub(r'\bs\.shopee\.vn', r'https://s.shopee.vn', text)
 
 def convert_to_full_shopee_link(text, affiliate_id):
     """Chuyển đổi link ngắn Shopee thành link đầy đủ với affiliate ID"""
     # Tìm các link Shopee ngắn trong tin nhắn
     matches = re.findall(r'https://s.shopee.vn/(\S+)', text)
+    full_links = []
     for match in matches:
-        # Chuyển đổi link ngắn thành link đầy đủ với affiliate ID
-        full_link = f"https://shope.ee/an_redir?origin_link={urllib.parse.quote(f'https://s.shopee.vn/{match}')}\
-&affiliate_id={affiliate_id}&sub_id=1review"
-        # Thay thế các link ngắn Shopee bằng link đầy đủ
+        # Tạo link đầy đủ Shopee từ link ngắn
+        full_link = f"https://shope.ee/an_redir?origin_link={urllib.parse.quote(f'https://s.shopee.vn/{match}')}&affiliate_id={affiliate_id}&sub_id=1review"
+        # Lưu trữ các liên kết đầy đủ vào danh sách
+        full_links.append(full_link)
+        
+        # Thay thế liên kết ngắn bằng link đầy đủ
         text = text.replace(f"https://s.shopee.vn/{match}", full_link)
-    return text
+    
+    # Trả về text đã thay đổi và danh sách các liên kết đầy đủ
+    return text, full_links
 
 @client.on(events.NewMessage(chats=source_group))  # Lắng nghe tin nhắn từ nhóm nguồn
 async def forward_message(event):
@@ -39,7 +43,13 @@ async def forward_message(event):
         # Sửa nội dung tin nhắn: thêm https:// trước liên kết và chuyển đổi thành link đầy đủ
         if message.text:
             modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
-            modified_text = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link thành đầy đủ
+            modified_text, full_links = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link thành đầy đủ
+
+            # Nếu có các link đầy đủ, sử dụng link cuối cùng trong danh sách làm origin_link
+            if full_links:
+                final_link = full_links[-1]
+                # Chỉnh lại phần origin_link sao cho đúng
+                modified_text = modified_text.replace(full_links[-1], f"{final_link.split('&')[0]}&origin_link={urllib.parse.quote(final_link)}")
         else:
             modified_text = message.text
 
