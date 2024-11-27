@@ -7,11 +7,11 @@ processes = []
   builtin = "python"  # Sử dụng buildpack Python tích hợp sẵn
 
 [env]
-  API_ID = "YOUR_API_ID"
-  API_HASH = "YOUR_API_HASH"
-  GROUP_A_SOURCE = "-1001317883408 "
+  API_ID = ""
+  API_HASH = ""
+  GROUP_A_SOURCE = ""
   GROUP_B_SOURCE = ""
-  GROUP_A_DESTINATION = "-1002289338656 "
+  GROUP_A_DESTINATION = ""
   GROUP_B_DESTINATION = ""
 
 [experimental]
