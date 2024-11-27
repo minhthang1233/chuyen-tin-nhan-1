@@ -24,10 +24,13 @@ def add_https_to_links(text):
 def convert_to_full_shopee_link(text, affiliate_id):
     """Chuyển đổi link ngắn Shopee thành link đầy đủ với affiliate ID"""
     # Tìm các link Shopee trong tin nhắn
-    matches = re.findall(r'https://s.shopee.vn/(\S+)', text)
+    matches = re.findall(r'https://s\.shopee\.vn/(\S+)', text)
     for match in matches:
-        # Chuyển đổi link ngắn thành link đầy đủ với affiliate ID
-        full_link = f"https://shope.ee/an_redir?origin_link={urllib.parse.quote(f'https://s.shopee.vn/{match}')}&affiliate_id={affiliate_id}&sub_id=1review"
+        # Mã hóa liên kết đầy đủ
+        encoded_link = urllib.parse.quote(f"https://s.shopee.vn/{match}")
+        # Tạo link đầy đủ với affiliate ID
+        full_link = f"https://shope.ee/an_redir?origin_link={encoded_link}&affiliate_id={affiliate_id}&sub_id=1review"
+        # Thay thế link ngắn bằng link đầy đủ
         text = text.replace(f"https://s.shopee.vn/{match}", full_link)
     return text
 
@@ -49,18 +52,14 @@ async def forward_message(event):
 
             # Nếu đã nhận được 3 tin nhắn có affiliate_id cũ, gửi tin nhắn với affiliate_id mới
             if message_count == 3:
-                modified_text = modified_text.replace(affiliate_id, new_affiliate_id)  # Thay thế affiliate_id cũ bằng mới
+                modified_text = convert_to_full_shopee_link(message.text, new_affiliate_id)  # Tạo tin nhắn mới với affiliate_id mới
                 await client.send_message(destination_group, modified_text)  # Gửi tin nhắn đã thay đổi
                 print(f"Đã chuyển tiếp tin nhắn với affiliate_id mới: {modified_text}")
                 message_count = 0  # Reset đếm tin nhắn
-
-        else:
-            modified_text = message.text
-
-        # Gửi tin nhắn đã chỉnh sửa đến nhóm đích nếu chưa đạt đủ 3 tin nhắn
-        if message_count < 3:
-            await client.send_message(destination_group, modified_text)
-            print(f"Đã chuyển tiếp tin nhắn: {modified_text}")
+            else:
+                # Gửi tin nhắn đã chỉnh sửa đến nhóm đích
+                await client.send_message(destination_group, modified_text)
+                print(f"Đã chuyển tiếp tin nhắn: {modified_text}")
 
     except Exception as e:
         print(f"Lỗi khi chuyển tiếp tin nhắn: {e}")
