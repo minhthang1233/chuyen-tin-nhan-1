@@ -1,7 +1,7 @@
 app = "chuyen-tin-nhan-1"
 
 [build]
-  builder = "docker"  # Thay vì builder của Heroku
+  builder = "Dockerfile"  # Thay vì builder của Heroku
 
 [env]
   API_ID = "YOUR_API_ID"
