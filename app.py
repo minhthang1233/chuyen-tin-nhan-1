@@ -1,5 +1,6 @@
 import os
 from telethon.sync import TelegramClient, events
+import re
 
 # Lấy thông tin từ biến môi trường
 api_id = int(os.getenv("API_ID"))  # API_ID từ biến môi trường
@@ -10,15 +11,25 @@ destination_group = os.getenv("DESTINATION_GROUP")  # Nhóm đích
 # Kết nối với tài khoản Telegram
 client = TelegramClient('user', api_id, api_hash)
 
+def add_https_to_links(text):
+    """Thêm https:// trước các liên kết bắt đầu bằng s.shopee.vn"""
+    return re.sub(r'\bs\.shopee\.vn', r'https://s.shopee.vn', text)
+
 @client.on(events.NewMessage(chats=source_group))  # Lắng nghe tin nhắn từ nhóm nguồn
 async def forward_message(event):
     try:
         # Lấy nội dung tin nhắn
         message = event.message
 
-        # Chuyển tiếp tin nhắn đến nhóm đích
-        await client.send_message(destination_group, message)
-        print(f"Đã chuyển tiếp tin nhắn: {message.text}")
+        # Sửa nội dung tin nhắn nếu có liên kết cần chỉnh sửa
+        if message.text:
+            modified_text = add_https_to_links(message.text)
+        else:
+            modified_text = message.text
+
+        # Gửi tin nhắn đã chỉnh sửa đến nhóm đích
+        await client.send_message(destination_group, modified_text)
+        print(f"Đã chuyển tiếp tin nhắn: {modified_text}")
     except Exception as e:
         print(f"Lỗi khi chuyển tiếp tin nhắn: {e}")
 
