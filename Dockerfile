@@ -1,19 +1,17 @@
-# Sử dụng Python làm image cơ sở
+# Bắt đầu từ image Python chính thức
 FROM python:3.10-slim
 
-# Cài đặt các gói cần thiết
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+# Cập nhật và cài đặt các thư viện hệ thống cần thiết
+RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
 
-# Đặt thư mục làm việc
+# Thiết lập thư mục làm việc
 WORKDIR /app
 
-# Sao chép mã nguồn vào container
+# Sao chép tất cả các file vào container
 COPY . .
 
-# Cài đặt thư viện Python từ requirements.txt
+# Cài đặt các phụ thuộc trong requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Chạy ứng dụng
-CMD ["python", "main.py"]
+# Chạy ứng dụng Python của bạn
+CMD ["python", "app.py"]  # Thay thế app.py bằng tên file chính của bạn
