@@ -24,8 +24,9 @@ def convert_to_full_shopee_link(text, affiliate_id):
     matches = re.findall(r'https://s.shopee.vn/(\S+)', text)
     for match in matches:
         # Chuyển đổi link ngắn thành link đầy đủ với affiliate ID
-        full_link = f"https://shope.ee/an_redir?origin_link={urllib.parse.quote(f'https://s.shopee.vn/{match}')}\
-&affiliate_id={affiliate_id}&sub_id=1review"
+        # Mã hóa phần origin_link và kết hợp với affiliate ID
+        origin_link = urllib.parse.quote(f'https://s.shopee.vn/{match}')
+        full_link = f"https://shope.ee/an_redir?origin_link={origin_link}&affiliate_id={affiliate_id}&sub_id=1review"
         # Thay thế các link ngắn Shopee bằng link đầy đủ
         text = text.replace(f"https://s.shopee.vn/{match}", full_link)
     return text
