@@ -1,7 +1,10 @@
 app = "chuyen-tin-nhan-1"
+kill_signal = "SIGINT"
+kill_timeout = 5
+processes = []
 
 [build]
-  builder = "Dockerfile"  # Thay vì builder của Heroku
+  builtin = "python"  # Sử dụng buildpack Python tích hợp sẵn
 
 [env]
   API_ID = "YOUR_API_ID"
@@ -11,9 +14,6 @@ app = "chuyen-tin-nhan-1"
   GROUP_A_DESTINATION = "-1002233445566"
   GROUP_B_DESTINATION = "-1003344556677"
 
-[[services]]
-  http_service = true
-  internal_port = 8080
-  force_https = true
-  protocol = "http"
-  ports = [{ port = 80 }]
+[experimental]
+  allowed_public_ports = []
+  auto_rollback = true
