@@ -1,39 +1,26 @@
-from telethon import TelegramClient, events
 import os
-from datetime import datetime
+from telethon.sync import TelegramClient, events
 
-# Lấy API_ID và API_HASH từ biến môi trường
-api_id = int(os.environ['API_ID'])
-api_hash = os.environ['API_HASH']
+# Lấy thông tin từ biến môi trường
+api_id = int(os.getenv("API_ID"))  # Lấy API_ID từ biến môi trường
+api_hash = os.getenv("API_HASH")  # Lấy API_HASH từ biến môi trường
+source_group = os.getenv("SOURCE_GROUP")  # Nhóm nguồn
+destination_group = os.getenv("DESTINATION_GROUP")  # Nhóm đích
 
-# Lấy các nhóm từ biến môi trường
-group_a_sources = os.environ['GROUP_A_SOURCE'].split(",")  # Nhóm nguồn A
-group_b_sources = os.environ['GROUP_B_SOURCE'].split(",")  # Nhóm nguồn B
-group_a_destination = os.environ['GROUP_A_DESTINATION']    # Nhóm đích A
-group_b_destination = os.environ['GROUP_B_DESTINATION']    # Nhóm đích B
+# Kết nối với tài khoản người dùng
+client = TelegramClient('user', api_id, api_hash)
 
-# Khởi tạo client Telegram
-client = TelegramClient('user.session', api_id, api_hash)
-
-# Xử lý tin nhắn từ nhóm A
-@client.on(events.NewMessage(chats=group_a_sources))
-async def handler_group_a(event):
-    message_time = datetime.now()
-    # Chuyển tiếp nếu giây nằm trong khoảng 1-10, 20-30, hoặc 40-50
-    if (1 <= message_time.second <= 10) or (20 <= message_time.second <= 30) or (40 <= message_time.second <= 50):
+@client.on(events.NewMessage(chats=source_group))  # Lắng nghe tin nhắn mới từ nhóm nguồn
+async def forward_message(event):
+    try:
+        # Lấy nội dung tin nhắn
         message = event.message
-        await client.send_message(group_a_destination, message)
+        # Forward tin nhắn đến nhóm đích
+        await client.send_message(destination_group, message)
+        print(f"Forwarded message: {message.text}")
+    except Exception as e:
+        print(f"Error forwarding message: {e}")
 
-# Xử lý tin nhắn từ nhóm B
-@client.on(events.NewMessage(chats=group_b_sources))
-async def handler_group_b(event):
-    message = event.message
-    await client.send_message(group_b_destination, message)
-
-# Chạy client Telegram
-async def main():
-    await client.start()
-    print("Bot đang chạy, đợi tin nhắn từ các nhóm nguồn...")
-    await client.run_until_disconnected()
-
-client.loop.run_until_complete(main())
+print("Listening for new messages...")
+client.start()
+client.run_until_disconnected()
