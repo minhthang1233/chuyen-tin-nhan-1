@@ -41,26 +41,31 @@ async def forward_message(event):
         # Lấy nội dung tin nhắn
         message = event.message
 
-        # Sửa nội dung tin nhắn: thêm https:// vào liên kết và chuyển đổi thành link đầy đủ
+        # Xử lý nội dung tin nhắn: thêm https:// vào liên kết và chuyển đổi thành link đầy đủ
         if message.text:
             modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
             modified_text = convert_to_full_shopee_link(modified_text, affiliate_id)  # Chuyển đổi link thành đầy đủ
 
             # Đếm số lượng tin nhắn có affiliate_id cũ
-            if affiliate_id in modified_text:
-                message_count += 1
+            message_count += 1
 
-            # Nếu đã nhận được 3 tin nhắn có affiliate_id cũ, gửi tin nhắn với affiliate_id mới
             if message_count == 3:
-                modified_text = convert_to_full_shopee_link(message.text, new_affiliate_id)  # Tạo tin nhắn mới với affiliate_id mới
-                await client.send_message(destination_group, modified_text)  # Gửi tin nhắn đã thay đổi
+                # Sử dụng affiliate_id mới
+                modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
+                modified_text = convert_to_full_shopee_link(modified_text, new_affiliate_id)  # Chuyển đổi với ID mới
+
+                # Gửi tin nhắn đã chỉnh sửa với affiliate_id mới
+                await client.send_message(destination_group, modified_text)
                 print(f"Đã chuyển tiếp tin nhắn với affiliate_id mới: {modified_text}")
-                message_count = 0  # Reset đếm tin nhắn
+
+                # Reset bộ đếm
+                message_count = 0
             else:
-                # Gửi tin nhắn đã chỉnh sửa đến nhóm đích
+                # Gửi tin nhắn đã chỉnh sửa với affiliate_id ban đầu
                 await client.send_message(destination_group, modified_text)
                 print(f"Đã chuyển tiếp tin nhắn: {modified_text}")
-
+        else:
+            print("Tin nhắn không chứa văn bản.")
     except Exception as e:
         print(f"Lỗi khi chuyển tiếp tin nhắn: {e}")
 
