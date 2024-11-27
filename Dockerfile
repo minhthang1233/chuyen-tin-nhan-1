@@ -1,13 +1,16 @@
-# Chọn Python 3.9 làm base image
+# Sử dụng Python base image
 FROM python:3.9-slim
 
-# Cập nhật thư viện và cài đặt phụ thuộc
+# Cài đặt các thư viện cần thiết
 WORKDIR /app
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy toàn bộ mã nguồn vào thư mục làm việc trong container
+# Copy toàn bộ mã nguồn vào thư mục làm việc
 COPY . /app/
 
-# Lệnh để chạy ứng dụng
+# Mở cổng mà ứng dụng Flask sử dụng
+EXPOSE 8080
+
+# Chạy ứng dụng
 CMD ["python", "app.py"]
