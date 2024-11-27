@@ -8,39 +8,24 @@ api_id = int(os.getenv("API_ID"))  # API_ID từ biến môi trường
 api_hash = os.getenv("API_HASH")  # API_HASH từ biến môi trường
 source_group = os.getenv("SOURCE_GROUP")  # Nhóm nguồn
 destination_group = os.getenv("DESTINATION_GROUP")  # Nhóm đích
+affiliate_id = os.getenv("AFFILIATE_ID", "17385530062")  # Affiliate ID từ biến môi trường
 
 # Kết nối với tài khoản Telegram
 client = TelegramClient('user', api_id, api_hash)
 
-def convert_shopee_link(short_url, affiliate_id="17385530062", sub_id="1review"):
-    """Chuyển đổi link ngắn Shopee thành link đầy đủ với affiliate ID."""
-    try:
-        # Lấy link cuối cùng duyệt được
-        response = requests.get(short_url, allow_redirects=True)
-        resolved_url = response.url
-        
-        # Encode link cuối cùng
-        encoded_url = urllib.parse.quote(resolved_url, safe="")
-        
-        # Tạo link đầy đủ
-        full_url = (
-            f"https://shope.ee/an_redir?"
-            f"origin_link={encoded_url}&affiliate_id={affiliate_id}&sub_id={sub_id}"
-        )
-        return full_url
-    except Exception as e:
-        print(f"Error converting link: {e}")
-        return short_url  # Trả về link ban đầu nếu xảy ra lỗi
+def add_https_to_links(text):
+    """Thêm https:// trước các liên kết bắt đầu bằng s.shopee.vn"""
+    return re.sub(r'\bs\.shopee\.vn', r'https://s.shopee.vn', text)
 
-def process_message_text(text):
-    """Xử lý nội dung tin nhắn, thay thế các link ngắn Shopee bằng link đầy đủ."""
-    # Tìm tất cả các liên kết Shopee ngắn
-    links = re.findall(r"https://s\.shopee\.vn/\S+", text)
-    for link in links:
-        # Chuyển đổi từng link ngắn thành link đầy đủ
-        converted_link = convert_shopee_link(link)
-        # Thay thế link ngắn bằng link đầy đủ trong nội dung tin nhắn
-        text = text.replace(link, converted_link)
+def convert_to_full_shopee_link(text, affiliate_id):
+    """Chuyển đổi link ngắn Shopee thành link đầy đủ với affiliate ID"""
+    # Tìm các link Shopee trong tin nhắn
+    matches = re.findall(r'https://s.shopee.vn/(\S+)', text)
+    for match in matches:
+        # Chuyển đổi link ngắn thành link đầy đủ với affiliate ID
+        full_link = f"https://shope.ee/an_redir?origin_link={urllib.parse.quote(f'https://s.shopee.vn/{match}')}\
+&affiliate_id={affiliate_id}&sub_id=1review"
+        text = text.replace(f"https://s.shopee.vn/{match}", full_link)
     return text
 
 @client.on(events.NewMessage(chats=source_group))  # Lắng nghe tin nhắn từ nhóm nguồn
@@ -49,9 +34,10 @@ async def forward_message(event):
         # Lấy nội dung tin nhắn
         message = event.message
 
+        # Sửa nội dung tin nhắn: thêm https:// trước liên kết và chuyển đổi thành link đầy đủ
         if message.text:
-            # Xử lý nội dung tin nhắn, thay thế các link Shopee
-            modified_text = process_message_text(message.text)
+            modified_text = add_https_to_links(message.text)
+            modified_text = convert_to_full_shopee_link(modified_text, affiliate_id)
         else:
             modified_text = message.text
 
