@@ -49,7 +49,7 @@ async def forward_message(event):
             # Đếm số lượng tin nhắn có affiliate_id cũ
             message_count += 1
 
-            if message_count == 5:
+            if message_count == 20:
                 # Sử dụng affiliate_id mới
                 modified_text = add_https_to_links(message.text)  # Thêm https:// vào link
                 modified_text = convert_to_full_shopee_link(modified_text, new_affiliate_id)  # Chuyển đổi với ID mới
