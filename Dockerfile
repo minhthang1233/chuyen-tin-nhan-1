@@ -1,17 +1,10 @@
-# Sử dụng hình ảnh Python chính thức
-FROM python:3.9-slim
+# Sử dụng Python 3.10
+FROM python:3.10-slim
 
-# Cài đặt các công cụ cần thiết
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libffi-dev \
-    libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Thiết lập thư mục làm việc
+# Đặt thư mục làm việc trong container
 WORKDIR /app
 
-# Sao chép file ứng dụng và yêu cầu
+# Sao chép tất cả tệp từ dự án vào container
 COPY . .
 
 # Cài đặt các thư viện cần thiết
