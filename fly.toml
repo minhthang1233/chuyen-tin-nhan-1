@@ -6,7 +6,7 @@ app = "chuyen-tin-nhan-1"
 [env]
   API_ID = "26573563"
   API_HASH = "eceb503191c94fa067efd91f6fff4add"
-  GROUP_A_SOURCE = "muareclub"
-  GROUP_B_SOURCE = "group_source_ids_for_b"
-  GROUP_A_DESTINATION = "nhom1573248"
-  GROUP_B_DESTINATION = "group_b_destination_id"
+  GROUP_A_SOURCE = "-1001317883408"          # ID nhóm nguồn
+  GROUP_B_SOURCE = "" # Nếu không dùng, có thể để trống
+  GROUP_A_DESTINATION = "-1002289338656"    # ID nhóm đích
+  GROUP_B_DESTINATION = "" # Nếu không dùng, có thể để trống
